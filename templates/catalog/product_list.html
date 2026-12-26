@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static catalog_filters %}
+
+{% block breadcrumbs %}
+<div class="container">
+    {% include 'partials/_breadcrumbs.html' %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="catalog-layout">
+        <aside class="filters">
+            <form method="get" action="{% url 'catalog:product_list' %}">
+                {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+                {% if current_sort and current_sort != 'newest' %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+
+                <h3>Фильтры</h3>
+
+                {% if categories %}
+                <div class="filter-group">
+                    <h6>Категории</h6>
+                    {% for cat in categories %}
+                        <label>
+                            <input type="checkbox" name="category" value="{{ cat.slug }}" {% if cat.slug in selected_categories %}checked{% endif %}>
+                            <span>{{ cat.name }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if brands %}
+                <div class="filter-group">
+                    <h6>Бренды</h6>
+                    {% for brand in brands %}
+                        <label>
+                            <input type="checkbox" name="brand" value="{{ brand.slug }}" {% if brand.slug in selected_brands %}checked{% endif %}>
+                            <span>{{ brand.name }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="filter-group">
+                    <h6>Цена, ₽</h6>
+                    <div class="price-range">
+                        <input type="number" name="price_min" placeholder="от" value="{{ request.GET.price_min|default:'' }}" min="0">
+                        <input type="number" name="price_max" placeholder="до" value="{{ request.GET.price_max|default:'' }}" min="0">
+                    </div>
+                </div>
+
+                {% if filter_attributes %}
+                    {% for attr in filter_attributes %}
+                        {% with attr_key="attr_"|add:attr.attribute.slug %}
+                        {% with attr_values=selected_attrs|get_item:attr_key %}
+                        <div class="filter-group">
+                            <h6>{{ attr.attribute.name }}</h6>
+                            {% for value in attr.values %}
+                                <label>
+                                    <input type="checkbox" name="{{ attr_key }}" value="{{ value }}" {% if value in attr_values %}checked{% endif %}>
+                                    <span>{{ value }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {% endwith %}
+                        {% endwith %}
+                    {% endfor %}
+                {% endif %}
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn-accent">Применить</button>
+                    <a href="{% url 'catalog:product_list' %}" class="btn-outline">Сбросить</a>
+                </div>
+            </form>
+        </aside>
+
+        <div class="catalog-content">
+            <div class="catalog-toolbar">
+                <div>Найдено товаров: <strong>{{ page_obj.paginator.count|default:products|length }}</strong></div>
+
+                <form method="get" action="{% url 'catalog:product_list' %}">
+                    {% for key, values in request.GET.lists %}
+                        {% if key != 'sort' and key != 'page' %}
+                            {% for v in values %}
+                                <input type="hidden" name="{{ key }}" value="{{ v }}">
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                    <select name="sort" class="sort-select" onchange="this.form.submit()">
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                        <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Популярные</option>
+                        <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+                        <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+                    </select>
+                </form>
+            </div>
+
+            {% if selected_categories or selected_brands or selected_attrs or request.GET.q or request.GET.price_min or request.GET.price_max %}
+            <div class="active-filters" id="active-filters">
+                {% if request.GET.q %}
+                    <span class="filter-chip">Поиск: «{{ request.GET.q }}» <a href="#" data-remove-param="q">×</a></span>
+                {% endif %}
+                {% for cat in categories %}
+                    {% if cat.slug in selected_categories %}
+                        <span class="filter-chip">{{ cat.name }} <a href="#" data-remove-param="category" data-remove-value="{{ cat.slug }}">×</a></span>
+                    {% endif %}
+                {% endfor %}
+                {% for brand in brands %}
+                    {% if brand.slug in selected_brands %}
+                        <span class="filter-chip">{{ brand.name }} <a href="#" data-remove-param="brand" data-remove-value="{{ brand.slug }}">×</a></span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if products %}
+                <div class="product-grid">
+                    {% for product in products %}
+                        {% include 'partials/_product_card.html' %}
+                    {% endfor %}
+                </div>
+
+                {% if is_paginated %}
+                <nav class="pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?{% if filter_params %}{{ filter_params }}&{% endif %}page={{ page_obj.previous_page_number }}">←</a>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if num == page_obj.number %}
+                            <span class="current">{{ num }}</span>
+                        {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                            <a href="?{% if filter_params %}{{ filter_params }}&{% endif %}page={{ num }}">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <a href="?{% if filter_params %}{{ filter_params }}&{% endif %}page={{ page_obj.next_page_number }}">→</a>
+                    {% endif %}
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>Ничего не найдено</h3>
+                    <p>Попробуйте изменить параметры поиска или сбросить фильтры.</p>
+                    <a href="{% url 'catalog:product_list' %}" class="btn-accent">Сбросить фильтры</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/catalog.js' %}"></script>
+{% endblock %}

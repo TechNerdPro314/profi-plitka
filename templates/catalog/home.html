@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+
+    <!-- HERO -->
+    <section class="hero-section">
+        <div class="hero-slider">
+            <div class="hero-left">
+                <h1>Легко<br>и просто</h1>
+                <div class="hero-badge-outline">
+                    привезем и поднимем<br>бесплатно!
+                </div>
+            </div>
+            <div class="hero-right">
+                <h3>Легко и просто, привезем и поднимем бесплатно!</h3>
+                <p>
+                    В нашем интернет-магазине вы можете купить керамическую плитку,
+                    керамогранит, мозаику и сантехнику с доставкой по Москве и России.
+                    Подъем на этаж бесплатно при заказе от 300 000 рублей.
+                </p>
+                <a href="{% url 'catalog:product_list' %}" class="hero-more">Подробнее →</a>
+            </div>
+        </div>
+        <div class="hero-dots">
+            <span class="active"></span><span></span><span></span><span></span>
+        </div>
+    </section>
+
+    <!-- ПОПУЛЯРНЫЕ КАТЕГОРИИ -->
+    <section class="section">
+        <h2 class="section-title">Популярные категории</h2>
+        <div class="cat-cards-grid">
+            {% for cat in popular_categories %}
+                <div class="cat-card">
+                    <a href="{{ cat.url }}" class="cat-card-img">
+                        {% if cat.image %}
+                            <img src="{{ cat.image }}" alt="{{ cat.name }}" loading="lazy">
+                        {% else %}
+                            <span style="font-size:12px; color:#999; letter-spacing:0.1em;">ПРОФИ ПЛИТКА</span>
+                        {% endif %}
+                    </a>
+                    <div class="cat-card-body">
+                        <div class="cat-card-title">{{ cat.name }}</div>
+                        <div class="cat-card-sub">{{ cat.subtitle }}</div>
+                        <a href="{{ cat.url }}" class="cat-card-link">Подробнее</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ПОПУЛЯРНЫЕ КОЛЛЕКЦИИ -->
+    <section class="section">
+        <h2 class="section-title">Популярные коллекции</h2>
+        <div class="collections-grid">
+            {% for col in popular_collections %}
+                {% include 'partials/_collection_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 4 ПРЕИМУЩЕСТВА -->
+    <div class="advantages-grid">
+        {% for adv in advantages %}
+            <div class="adv-card">
+                <div class="adv-icon"><i class="bi bi-grid"></i></div>
+                <div>
+                    <div class="adv-num">{{ adv.num }}</div>
+                    <div class="adv-text">{{ adv.text }}</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- ХИТЫ ПРОДАЖ КОЛЛЕКЦИЙ -->
+    <section class="section">
+        <h2 class="section-title">Хиты продаж коллекций</h2>
+        <div class="collections-grid">
+            {% for col in hit_collections %}
+                {% include 'partials/_collection_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ХИТЫ ПРОДАЖ ТОВАРОВ -->
+    <section class="section">
+        <h2 class="section-title">Хиты продаж товаров</h2>
+        <div class="product-grid">
+            {% for product in featured_products %}
+                {% include 'partials/_product_card.html' %}
+            {% empty %}
+                {% for card in hit_products %}
+                    <article class="product-card">
+                        <div class="product-thumb">
+                            <div class="no-img"><i class="bi bi-image"></i></div>
+                            <div class="product-badges"><span class="p-badge">Хит продаж</span></div>
+                            <span class="badge-3d" data-open-3d="{{ card.id }}">3D</span>
+                        </div>
+                        <div class="product-body">
+                            <a href="{{ card.url }}" class="product-title">{{ card.name }}</a>
+                            <div class="product-sku">Артикул: {{ card.sku }}</div>
+                            <div class="product-meta">{{ card.brand }} • {{ card.country }} • {{ card.size }}</div>
+                            <div class="product-price-row">
+                                <span class="product-price">{{ card.price }} ₽ <small>/ м²</small></span>
+                            </div>
+                            <div class="product-actions-row">
+                                <button type="button" class="btn-cart-full" data-add-to-cart="{{ card.id }}">В корзину</button>
+                            </div>
+                            <div class="stock-label"><i class="bi bi-check2"></i> В наличии</div>
+                        </div>
+                    </article>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- НОВИНКИ ТОВАРОВ -->
+    {% if new_products %}
+    <section class="section">
+        <h2 class="section-title">Новинки товаров</h2>
+        <div class="product-grid">
+            {% for card in new_products %}
+                <article class="product-card">
+                    <div class="product-thumb">
+                        {% if card.image %}
+                            <img src="{{ card.image }}" alt="{{ card.name }}" loading="lazy">
+                        {% else %}
+                            <div class="no-img"><i class="bi bi-image"></i></div>
+                        {% endif %}
+                        <div class="product-badges"><span class="p-badge">Новинка</span></div>
+                        <span class="badge-3d" data-open-3d="{{ card.id }}">3D</span>
+                    </div>
+                    <div class="product-body">
+                        <a href="{{ card.url }}" class="product-title">{{ card.name }}</a>
+                        <div class="product-sku">Артикул: {{ card.sku }}</div>
+                        <div class="product-meta">{{ card.brand }} • {{ card.country }} • {{ card.size }}</div>
+                        <div class="product-price-row">
+                            <span class="product-price">{{ card.price }} ₽ <small>/ м²</small></span>
+                        </div>
+                        <div class="product-actions-row">
+                            <button type="button" class="btn-cart-full" data-add-to-cart="{{ card.id }}">В корзину</button>
+                        </div>
+                        <div class="stock-label"><i class="bi bi-check2"></i> В наличии</div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- РАСПРОДАЖА ТОВАРОВ -->
+    {% if sale_products %}
+    <section class="section">
+        <h2 class="section-title">Распродажа товаров</h2>
+        <div class="product-grid">
+            {% for card in sale_products %}
+                <article class="product-card">
+                    <div class="product-thumb">
+                        {% if card.image %}
+                            <img src="{{ card.image }}" alt="{{ card.name }}" loading="lazy">
+                        {% else %}
+                            <div class="no-img"><i class="bi bi-image"></i></div>
+                        {% endif %}
+                        <div class="product-badges"><span class="p-badge">Распродажа</span></div>
+                        <span class="badge-3d" data-open-3d="{{ card.id }}">3D</span>
+                    </div>
+                    <div class="product-body">
+                        <a href="{{ card.url }}" class="product-title">{{ card.name }}</a>
+                        <div class="product-sku">Артикул: {{ card.sku }}</div>
+                        <div class="product-meta">{{ card.brand }} • {{ card.country }} • {{ card.size }}</div>
+                        <div class="product-price-row">
+                            <span class="product-price">{{ card.price }} ₽ <small>/ м²</small></span>
+                            {% if card.old_price %}
+                                <span class="product-old-price">{{ card.old_price }} ₽</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-actions-row">
+                            <button type="button" class="btn-cart-full" data-add-to-cart="{{ card.id }}">В корзину</button>
+                        </div>
+                        <div class="stock-label"><i class="bi bi-check2"></i> В наличии</div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ЦВЕТА И ФОРМА ПЛИТКИ -->
+    <div class="info-duo-grid">
+        <div class="color-card">
+            <h3>В основных цветов плитки</h3>
+            <div class="donut-wrap">
+                <div class="donut-chart"></div>
+                <div class="donut-legend">
+                    <span>Белый</span>
+                    <span>Серый</span>
+                    <span>Черный</span>
+                    <span>Бежевый</span>
+                    <span>Коричневый</span>
+                    <span>Синий</span>
+                    <span>Зеленый</span>
+                    <span>Желтый</span>
+                    <span>Оранжевый</span>
+                    <span>Красный</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3>Форма плитки</h3>
+            <div class="form-diagram">
+                <svg class="polygon-svg" viewBox="0 0 120 120">
+                    <polygon points="60,10 110,60 60,110 10,60" />
+                    <polygon class="inner" points="60,25 95,60 60,95 25,60" />
+                </svg>
+                <div class="form-legend">
+                    <span>Квадратная</span>
+                    <span>Прямоугольная</span>
+                    <span>Овальная</span>
+                    <span>Шестигранная</span>
+                    <span>В форме пруда</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- БРЕНДЫ -->
+    <div class="brands-strip">
+        <span class="brand-logo-item">ESTIMA</span>
+        <span class="brand-logo-item">ITALON</span>
+        <span class="brand-logo-item">LAPARET</span>
+        <span class="brand-logo-item">EQUIPE CERAMICS</span>
+        <span class="brand-logo-item">KERAMA MARAZZI</span>
+    </div>
+
+    <!-- SEO ТЕКСТ -->
+    <section class="seo-block">
+        <h2>Интернет-магазин керамической плитки и керамогранита</h2>
+        <ul>
+            <li>Бесплатная доставка при заказе от 300 000 рублей;</li>
+            <li>Повышенный кешбэк для постоянных клиентов;</li>
+            <li>Популярные коллекции керамической плитки и керамогранита;</li>
+            <li>Бесплатный 3D-дизайн-проект в подарок;</li>
+            <li>Бесплатное хранение на складе 30 календарных дней;</li>
+            <li>Подберем плитку по вашему дизайн-проекту.</li>
+        </ul>
+        <div class="phone-line">Остались вопросы? Звоните +7 (495) 929-71-35</div>
+    </section>
+
+    <!-- НАШИ МЕНЕДЖЕРЫ -->
+    <section class="section">
+        <h2 class="section-title" style="text-align:center;">Наши менеджеры</h2>
+        <div class="managers-grid">
+            {% for m in managers %}
+                <div class="manager-card">
+                    <div class="manager-avatar">
+                        {% if m.image %}
+                            <img src="{{ m.image }}" alt="{{ m.name }}">
+                        {% else %}
+                            {{ m.name|slice:":1" }}
+                        {% endif %}
+                    </div>
+                    <div class="manager-name">{{ m.name }}</div>
+                    <div class="manager-role">{{ m.role }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- НОВОСТИ -->
+    <section class="section">
+        <h2 class="section-title">Новости</h2>
+        <div class="news-grid">
+            {% for n in news_list %}
+                <div class="news-card">
+                    <div class="news-img">
+                        {% if n.image %}
+                            <img src="{{ n.image }}" alt="{{ n.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="news-body">
+                        <div class="news-date">{{ n.date }}</div>
+                        <div class="news-title">{{ n.title }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- РЕКОМЕНДУЕМ -->
+    <section class="section">
+        <h2 class="section-title">Рекомендуем</h2>
+        <div class="collections-grid">
+            {% for col in recommended_collections %}
+                {% include 'partials/_collection_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}

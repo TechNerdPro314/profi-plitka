@@ -1,0 +1,19 @@
+<article class="collection-card">
+    <a href="{{ col.url }}" class="collection-img">
+        {% if col.image %}
+            <img src="{{ col.image }}" alt="{{ col.name }}" loading="lazy">
+        {% endif %}
+        {% if col.stock %}
+            <span class="collection-stock">В наличии</span>
+        {% endif %}
+    </a>
+    <div class="collection-body">
+        <h4 class="collection-name">{{ col.name }}</h4>
+        <div class="collection-brand">{{ col.brand }}</div>
+        <div class="collection-tag"><i class="bi bi-square"></i> {{ col.tag }}</div>
+        <div class="collection-footer">
+            <div class="collection-price">Цена от {{ col.price_from }} ₽ <small>/ м²</small></div>
+            <a href="{{ col.url }}" class="btn-black-sm">В корзину</a>
+        </div>
+    </div>
+</article>

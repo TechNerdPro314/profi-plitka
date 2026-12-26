@@ -1,0 +1,72 @@
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h6>Покупателям</h6>
+                <ul>
+                    <li><a href="#">Доставка</a></li>
+                    <li><a href="#">Оплата</a></li>
+                    <li><a href="#">О компании</a></li>
+                    <li><a href="#">Отзывы</a></li>
+                    <li><a href="#">Акции</a></li>
+                    <li><a href="#">Способы оплаты</a></li>
+                    <li><a href="#">Способы доставки</a></li>
+                    <li><a href="#">Вопрос-Ответ</a></li>
+                    <li><a href="#">Политика конфиденциальности</a></li>
+                    <li><a href="#">Публичная оферта</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h6>Каталог товаров</h6>
+                <ul>
+                    <li><a href="{% url 'catalog:product_list' %}?category=plitka">Керамическая плитка</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?category=plitka-na-pol">Плитка на пол</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?category=keramogranit">Керамогранит</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?category=mozaika">Мозаика</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h6>Карта сайта</h6>
+                <ul>
+                    <li><a href="#">Строитель</a></li>
+                    <li><a href="#">Клиенты</a></li>
+                    <li><a href="#">Партнеры</a></li>
+                    <li><a href="#">Наши работы</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h6>Покупателям</h6>
+                <ul>
+                    <li><a href="#">Избранное</a></li>
+                    <li><a href="#">Корзина</a></li>
+                    <li><a href="#">Личный кабинет</a></li>
+                    <li><a href="#">Контакты</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col" id="footer-3d">
+                <a href="{% url 'catalog:product_list' %}" class="footer-3d-box">
+                    <i class="bi bi-badge-3d" style="font-size:22px;"></i>
+                    <span>Бесплатный 3D<br>Дизайн-проект</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-logo-big">Профи Плитка</div>
+
+        <div class="footer-contacts-bar">
+            <div><strong>Московская область, г. Химки</strong><br>Лиговский пр., 269, стр. 1</div>
+            <div><strong>Отдел продаж</strong><br>+7 (495) 929-71-35</div>
+            <div><strong>Эл. почта</strong><br>info@profi-plitka.ru</div>
+            <div><strong>Режим работы</strong><br>Пн–Вс: 10:00–20:00</div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© {% now "Y" %} «Профи Плитка». Все права защищены.</span>
+            <span>Цены и наличие товара уточняйте у менеджеров.</span>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block breadcrumbs %}
+<div class="container">
+    {% include 'partials/_breadcrumbs.html' %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="product-detail">
+        <div class="product-gallery">
+            <div class="main-image">
+                {% if product.main_image %}
+                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}" id="main-image-img">
+                {% else %}
+                    <div class="no-img"><i class="bi bi-image"></i></div>
+                {% endif %}
+            </div>
+            {% if product.images.all %}
+            <div class="thumbs">
+                {% for img in product.images.all %}
+                    <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}"
+                         class="{% if img.is_main %}active{% endif %}"
+                         data-gallery-thumb="{{ img.image.url }}">
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="product-info">
+            {% if product.brand %}<div class="sku">{{ product.brand.name }}</div>{% endif %}
+            <h1>{{ product.name }}</h1>
+            <div class="sku">Артикул: {{ product.sku }}</div>
+
+            <div class="price">{{ product.price|floatformat:0 }} ₽ <small style="font-size:13px; font-weight:400;">/ м²</small></div>
+
+            {% if product.stock > 0 %}
+                <div class="stock-status in"><i class="bi bi-check2"></i> В наличии: {{ product.stock }} шт.</div>
+            {% else %}
+                <div class="stock-status out">Нет в наличии</div>
+            {% endif %}
+
+            {% if product.short_description %}
+                <div class="short-desc">{{ product.short_description }}</div>
+            {% endif %}
+
+            <div class="product-actions" data-product-actions>
+                <div class="qty-control">
+                    <button type="button" data-qty-minus>−</button>
+                    <input type="number" value="1" min="1" max="{{ product.stock|default:1 }}" data-qty-input>
+                    <button type="button" data-qty-plus>+</button>
+                </div>
+                <button type="button" class="btn-accent" data-add-to-cart="{{ product.id }}" {% if product.stock <= 0 %}disabled{% endif %}>
+                    <i class="bi bi-bag"></i> В корзину
+                </button>
+                <button type="button" class="btn-icon" data-open-3d="{{ product.id }}" title="3D-дизайн">3D</button>
+                <form method="post" action="{% url 'comparison:add_to_comparison' product.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-icon" title="Сравнить"><i class="bi bi-arrow-left-right"></i></button>
+                </form>
+            </div>
+
+            <div class="product-meta">
+                <dl>
+                    {% if product.category %}
+                        <dt>Категория</dt>
+                        <dd><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></dd>
+                    {% endif %}
+                    {% if product.brand %}
+                        <dt>Бренд</dt>
+                        <dd><a href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a></dd>
+                    {% endif %}
+                    {% if product.supplier_sku %}
+                        <dt>Артикул поставщика</dt>
+                        <dd>{{ product.supplier_sku }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-tabs">
+        <ul class="nav-tabs">
+            {% if product.description %}
+                <li><button class="nav-link active" data-tab-target="#tab-desc">Описание</button></li>
+            {% endif %}
+            <li><button class="nav-link {% if not product.description %}active{% endif %}" data-tab-target="#tab-reviews">Отзывы {% if total_reviews %}({{ total_reviews }}){% endif %}</button></li>
+        </ul>
+
+        {% if product.description %}
+        <div id="tab-desc" class="tab-pane" style="display:block;">
+            {{ product.description|safe }}
+        </div>
+        {% endif %}
+
+        <div id="tab-reviews" class="tab-pane" {% if product.description %}style="display:none;"{% endif %}>
+            {% if reviews %}
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                        <div class="review-card">
+                            <div class="review-head">
+                                <span class="review-author">{{ review.user.get_full_name|default:review.user.username }}</span>
+                                <span class="review-date">{{ review.created_at|date:"d.m.Y" }}</span>
+                            </div>
+                            <div class="review-rating">Оценка: {{ review.rating }}/5</div>
+                            <div>{{ review.comment|default:review.text }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>Отзывов пока нет.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if related_products %}
+    <section class="section" style="margin-top:32px;">
+        <h2 class="section-title">Похожие товары</h2>
+        <div class="product-grid">
+            {% for product in related_products %}
+                {% include 'partials/_product_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var mainImg = document.getElementById('main-image-img');
+    document.querySelectorAll('[data-gallery-thumb]').forEach(function (thumb) {
+        thumb.addEventListener('click', function () {
+            if (mainImg) mainImg.src = this.getAttribute('data-gallery-thumb');
+            document.querySelectorAll('[data-gallery-thumb]').forEach(function (t) { t.classList.remove('active'); });
+            this.classList.add('active');
+        });
+    });
+    document.querySelectorAll('[data-tab-target]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('[data-tab-target]').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-pane').forEach(function (p) { p.style.display = 'none'; });
+            this.classList.add('active');
+            var target = document.querySelector(this.getAttribute('data-tab-target'));
+            if (target) target.style.display = 'block';
+        });
+    });
+})();
+</script>
+{% endblock %}

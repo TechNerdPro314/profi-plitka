@@ -1,0 +1,84 @@
+<div class="topbar">
+    <div class="container topbar-inner">
+        <div class="topbar-left">
+            <span>Москва</span>
+            <a href="tel:+74959297135" class="phone">+7 (495) 929-71-35</a>
+            <span>Пн–Вс 10:00–20:00</span>
+            <span>Самовывоз: Пн–Сб с 10 до 20</span>
+        </div>
+        <div class="topbar-right">
+            <a href="{% url 'catalog:product_list' %}">Каталог</a>
+            <a href="#footer-3d">3D Дизайн-проект</a>
+            <a href="{% url 'comparison:compare' %}">Сравнение</a>
+            <a href="{% url 'cart:cart_detail' %}">Корзина</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'admin:index' %}">Админ</a>
+            {% else %}
+                <a href="{% url 'admin:index' %}">Вход</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<header class="site-header">
+    <div class="container">
+        <div class="header-main">
+            <a href="{% url 'catalog:home' %}" class="logo">
+                <span class="logo-mark"><span></span><span></span><span></span><span></span></span>
+                <span class="logo-text">
+                    <span class="logo-title">Профи Плитка</span>
+                    <span class="logo-sub">керамика и интерьер</span>
+                </span>
+            </a>
+
+            <a href="{% url 'catalog:product_list' %}" class="btn-catalog">
+                <i class="bi bi-grid-3x3-gap-fill"></i> Каталог
+            </a>
+
+            <form class="search-box" method="get" action="{% url 'catalog:product_list' %}" role="search">
+                <select aria-label="Раздел">
+                    <option value="">Все разделы</option>
+                    {% if footer_categories %}
+                        {% for cat in footer_categories %}
+                            <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+                <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Поиск по каталогу...">
+                <button type="submit" aria-label="Найти"><i class="bi bi-search"></i></button>
+            </form>
+
+            <div class="header-icons">
+                <a href="{% url 'comparison:compare' %}" class="header-icon-link">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Сравнить</span>
+                    {% if comparison_count %}<span class="badge-count">{{ comparison_count }}</span>{% endif %}
+                </a>
+                <a href="{% url 'cart:cart_detail' %}" class="header-icon-link">
+                    <i class="bi bi-bag"></i>
+                    <span>Корзина</span>
+                    {% if global_cart %}
+                        {% with count=global_cart.get_total_quantity %}
+                            <span class="badge-count" data-cart-count {% if not count %}style="display:none"{% endif %}>{{ count }}</span>
+                        {% endwith %}
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-strip">
+        <div class="container nav-strip-inner">
+            <a href="{% url 'catalog:product_list' %}?category=mozaika">МОЗАИКА</a>
+            <a href="{% url 'catalog:product_list' %}?category=keramogranit">Керамогранит</a>
+            <a href="{% url 'catalog:product_list' %}?category=plitka">Плитка</a>
+            <a href="{% url 'catalog:product_list' %}">Сантехника</a>
+            <a href="{% url 'catalog:product_list' %}">Керамическая плитка</a>
+            <a href="{% url 'catalog:product_list' %}">Плитка на пол</a>
+
+            <div class="nav-letters" aria-hidden="true">
+                А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я
+            </div>
+        </div>
+    </div>
+</header>

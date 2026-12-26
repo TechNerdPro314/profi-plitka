@@ -1,0 +1,56 @@
+<article class="product-card">
+    <a href="{{ product.get_absolute_url }}" class="product-thumb">
+        {% if product.main_image %}
+            <img src="{{ product.main_image.url }}" alt="{{ product.name }}" loading="lazy">
+        {% else %}
+            <div class="no-img"><i class="bi bi-image"></i></div>
+        {% endif %}
+
+        <div class="product-badges">
+            {% if product.is_featured %}
+                <span class="p-badge">Хит продаж</span>
+            {% endif %}
+            {% if product.stock <= 0 %}
+                <span class="p-badge outline">Нет в наличии</span>
+            {% endif %}
+        </div>
+
+        <span class="badge-3d" data-open-3d="{{ product.id }}" title="3D-дизайн">3D</span>
+    </a>
+
+    <div class="product-body">
+        <a href="{{ product.get_absolute_url }}" class="product-title">{{ product.name }}</a>
+        <div class="product-sku">Артикул: {{ product.sku }}</div>
+        <div class="product-meta">
+            {{ product.brand.name|default:"Профи Плитка" }} • Россия • 60x60 см
+        </div>
+
+        <div class="product-price-row">
+            <span class="product-price">{{ product.price|floatformat:0 }} ₽ <small>/ м²</small></span>
+            {% if product.is_featured %}
+                <span class="product-old-price">{{ product.price|floatformat:0 }} ₽</span>
+            {% endif %}
+        </div>
+
+        <div class="product-actions-row" data-product-actions>
+            <button type="button" class="btn-cart-full"
+                    data-add-to-cart="{{ product.id }}"
+                    {% if product.stock <= 0 %}disabled{% endif %}>
+                <i class="bi bi-bag"></i> В корзину
+            </button>
+
+            <form method="post" action="{% url 'comparison:add_to_comparison' product.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-icon-square" title="Сравнить">
+                    <i class="bi bi-arrow-left-right"></i>
+                </button>
+            </form>
+        </div>
+
+        {% if product.stock > 0 %}
+            <div class="stock-label"><i class="bi bi-check2"></i> В наличии</div>
+        {% else %}
+            <div class="stock-label" style="color:#888;"><i class="bi bi-dash"></i> Под заказ</div>
+        {% endif %}
+    </div>
+</article>
