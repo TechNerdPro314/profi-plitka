@@ -9,6 +9,16 @@ from apps.seo.services import SEOContextProcessor
 from .models import Attribute, Brand, Category, Product, ProductAttributeValue
 
 
+def _abs_url(request, path):
+    """Безопасно собирает абсолютный URL без двойных слэшей."""
+    if not path:
+        return request.build_absolute_uri("/").rstrip("/")
+    if path.startswith("http://") or path.startswith("https://"):
+        return path
+    clean_path = "/" + str(path).lstrip("/")
+    return request.build_absolute_uri(clean_path)
+
+
 def _build_product_cards(queryset):
     cards = []
     for p in queryset:
@@ -44,7 +54,6 @@ class HomePageView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        # Категории
         db_categories = list(
             Category.objects.filter(is_active=True).exclude(slug="")[:8]
         )
@@ -80,7 +89,7 @@ class HomePageView(TemplateView):
         ]
         if db_categories:
             popular_categories = []
-            for idx, cat in enumerate(db_categories[:4]):
+            for cat in db_categories[:4]:
                 popular_categories.append(
                     {
                         "name": cat.name.upper(),
@@ -100,7 +109,6 @@ class HomePageView(TemplateView):
         context["popular_categories"] = popular_categories
         context["brands"] = Brand.objects.filter(is_active=True).exclude(slug="")[:10]
 
-        # Товары из БД
         base_qs = (
             Product.objects.filter(is_active=True)
             .select_related("category", "brand")
@@ -117,14 +125,12 @@ class HomePageView(TemplateView):
         )
         new_qs = base_qs.order_by("-created_at")[:4]
         sale_qs = base_qs.order_by("price")[:4]
-        recommended_qs = base_qs.order_by("-stock")[:4]
 
         context["featured_products"] = featured_qs
         context["hit_products"] = _build_product_cards(hits_qs)
         context["new_products"] = _build_product_cards(new_qs)
         context["sale_products"] = _build_product_cards(sale_qs)
 
-        # Коллекции (на базе товаров/брендов + демо-фолбэк как на скриншотах)
         if featured_qs:
             cols = []
             for p in featured_qs[:4]:
@@ -141,81 +147,17 @@ class HomePageView(TemplateView):
                 )
         else:
             cols = [
-                {
-                    "name": "Magic",
-                    "brand": "Laparet",
-                    "tag": "Широкоформат",
-                    "price_from": 1592,
-                    "stock": True,
-                    "image": "",
-                    "url": "/products/",
-                },
-                {
-                    "name": "Oxide",
-                    "brand": "Laparet",
-                    "tag": "Широкоформат",
-                    "price_from": 1450,
-                    "stock": True,
-                    "image": "",
-                    "url": "/products/",
-                },
-                {
-                    "name": "Arcada",
-                    "brand": "Laparet",
-                    "tag": "Широкоформат",
-                    "price_from": 1295,
-                    "stock": True,
-                    "image": "",
-                    "url": "/products/",
-                },
-                {
-                    "name": "Mars",
-                    "brand": "Laparet",
-                    "tag": "Широкоформат",
-                    "price_from": 1117,
-                    "stock": True,
-                    "image": "",
-                    "url": "/products/",
-                },
+                {"name": "Magic", "brand": "Laparet", "tag": "Широкоформат", "price_from": 1592, "stock": True, "image": "", "url": "/products/"},
+                {"name": "Oxide", "brand": "Laparet", "tag": "Широкоформат", "price_from": 1450, "stock": True, "image": "", "url": "/products/"},
+                {"name": "Arcada", "brand": "Laparet", "tag": "Широкоформат", "price_from": 1295, "stock": True, "image": "", "url": "/products/"},
+                {"name": "Mars", "brand": "Laparet", "tag": "Широкоформат", "price_from": 1117, "stock": True, "image": "", "url": "/products/"},
             ]
 
         hit_collections = [
-            {
-                "name": "Estima Emotion Bloom",
-                "brand": "Estima",
-                "tag": "Широкоформат",
-                "price_from": 12000,
-                "stock": True,
-                "image": "",
-                "url": "/products/",
-            },
-            {
-                "name": "Tulip",
-                "brand": "Kerama Marazzi",
-                "tag": "Широкоформат",
-                "price_from": 3490,
-                "stock": True,
-                "image": "",
-                "url": "/products/",
-            },
-            {
-                "name": "Традиция Ретро",
-                "brand": "Kerama Marazzi",
-                "tag": "Широкоформат",
-                "price_from": 3990,
-                "stock": True,
-                "image": "",
-                "url": "/products/",
-            },
-            {
-                "name": "Skala",
-                "brand": "Kerama Marazzi",
-                "tag": "Широкоформат",
-                "price_from": 2790,
-                "stock": True,
-                "image": "",
-                "url": "/products/",
-            },
+            {"name": "Estima Emotion Bloom", "brand": "Estima", "tag": "Широкоформат", "price_from": 12000, "stock": True, "image": "", "url": "/products/"},
+            {"name": "Tulip", "brand": "Kerama Marazzi", "tag": "Широкоформат", "price_from": 3490, "stock": True, "image": "", "url": "/products/"},
+            {"name": "Традиция Ретро", "brand": "Kerama Marazzi", "tag": "Широкоформат", "price_from": 3990, "stock": True, "image": "", "url": "/products/"},
+            {"name": "Skala", "brand": "Kerama Marazzi", "tag": "Широкоформат", "price_from": 2790, "stock": True, "image": "", "url": "/products/"},
         ]
         if cols:
             hit_collections = cols
@@ -224,7 +166,6 @@ class HomePageView(TemplateView):
         context["hit_collections"] = hit_collections
         context["recommended_collections"] = hit_collections
 
-        # Преимущества
         context["advantages"] = [
             {"num": "200", "text": "Дилеров в 40 городах + письма"},
             {"num": "Более 30000", "text": "На товары 2025 года"},
@@ -232,59 +173,28 @@ class HomePageView(TemplateView):
             {"num": "1 день", "text": "Доставка по Москве и области"},
         ]
 
-        # Менеджеры
         context["managers"] = [
-            {
-                "name": "Вадим Королёв",
-                "role": "Персональный менеджер",
-                "image": "",
-            },
-            {
-                "name": "Андрей Марин",
-                "role": "Специалист по подбору",
-                "image": "",
-            },
-            {
-                "name": "Дарья Фомичева",
-                "role": "Дизайнер-консультант",
-                "image": "",
-            },
+            {"name": "Вадим Королёв", "role": "Персональный менеджер", "image": ""},
+            {"name": "Андрей Марин", "role": "Специалист по подбору", "image": ""},
+            {"name": "Дарья Фомичева", "role": "Дизайнер-консультант", "image": ""},
         ]
 
-        # Новости
         context["news_list"] = [
-            {
-                "date": "09.04.2025",
-                "title": "Цианские Декоры И Осенс: Новые Коллекции Плитки Global Tile",
-                "image": "",
-            },
-            {
-                "date": "09.04.2025",
-                "title": "Розовый Камень. Зеленый Мрамор И Не Только",
-                "image": "",
-            },
-            {
-                "date": "09.04.2025",
-                "title": "Три Новые Коллекции Alma Ceramica В Формате 30x60 См",
-                "image": "",
-            },
+            {"date": "09.04.2025", "title": "Цианские Декоры И Осенс: Новые Коллекции Плитки Global Tile", "image": ""},
+            {"date": "09.04.2025", "title": "Розовый Камень. Зеленый Мрамор И Не Только", "image": ""},
+            {"date": "09.04.2025", "title": "Три Новые Коллекции Alma Ceramica В Формате 30x60 См", "image": ""},
         ]
 
-        site_url = self.request.build_absolute_uri("/")
         context["seo_meta"] = {
             "title": "Профи Плитка — интернет-магазин керамической плитки и керамогранита",
             "description": "Керамическая плитка, керамогранит и мозаика ведущих брендов. Доставка по Москве и России.",
             "keywords": "профи плитка, керамогранит, керамическая плитка, мозаика, сантехника",
         }
-        context["page_title"] = (
-            "Профи Плитка — интернет-магазин керамической плитки и керамогранита"
-        )
+        context["page_title"] = "Профи Плитка — интернет-магазин керамической плитки и керамогранита"
         context["breadcrumbs_items"] = [
-            {"name": "Главная", "url": site_url.rstrip("/")}
+            {"name": "Главная", "url": _abs_url(self.request, "/").rstrip("/")}
         ]
-        context["seo_jsonld_schemas"] = SEOContextProcessor.get_jsonld_schema(
-            self.request
-        )
+        context["seo_jsonld_schemas"] = SEOContextProcessor.get_jsonld_schema(self.request)
         return context
 
 
@@ -359,10 +269,9 @@ class ProductListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = Category.objects.filter(is_active=True).exclude(
-            slug=""
-        )
+        context["categories"] = Category.objects.filter(is_active=True).exclude(slug="")
         context["brands"] = Brand.objects.filter(is_active=True).exclude(slug="")
+
         selected_categories = [
             c.strip() for c in self.request.GET.getlist("category") if c.strip()
         ]
@@ -410,7 +319,6 @@ class ProductListView(ListView):
         params.pop("sort", None)
         context["filter_params"] = params.urlencode()
 
-        site_url = self.request.build_absolute_uri("/")
         if len(selected_categories) == 1:
             category = Category.objects.filter(
                 slug=selected_categories[0], is_active=True
@@ -421,16 +329,12 @@ class ProductListView(ListView):
                 context["seo_meta"] = {
                     "title": category.get_seo_title(),
                     "description": category.get_seo_description(),
-                    "keywords": category.seo_keywords
-                    or f"{category.name}, профи плитка",
+                    "keywords": category.seo_keywords or f"{category.name}, профи плитка",
                 }
                 context["breadcrumbs_items"] = [
-                    {"name": "Главная", "url": site_url.rstrip("/")},
-                    {"name": "Каталог", "url": f"{site_url}products/"},
-                    {
-                        "name": category.name,
-                        "url": f"{site_url}{category.get_absolute_url()}",
-                    },
+                    {"name": "Главная", "url": _abs_url(self.request, "/").rstrip("/")},
+                    {"name": "Каталог", "url": _abs_url(self.request, "/products/")},
+                    {"name": category.name, "url": _abs_url(self.request, category.get_absolute_url())},
                 ]
                 context["seo_jsonld_schemas"] = SEOContextProcessor.get_jsonld_schema(
                     self.request, category=category
@@ -447,16 +351,12 @@ class ProductListView(ListView):
                 context["seo_meta"] = {
                     "title": brand.get_seo_title(),
                     "description": brand.get_seo_description(),
-                    "keywords": brand.seo_keywords
-                    or f"{brand.name}, профи плитка",
+                    "keywords": brand.seo_keywords or f"{brand.name}, профи плитка",
                 }
                 context["breadcrumbs_items"] = [
-                    {"name": "Главная", "url": site_url.rstrip("/")},
-                    {"name": "Каталог", "url": f"{site_url}products/"},
-                    {
-                        "name": brand.name,
-                        "url": f"{site_url}{brand.get_absolute_url()}",
-                    },
+                    {"name": "Главная", "url": _abs_url(self.request, "/").rstrip("/")},
+                    {"name": "Каталог", "url": _abs_url(self.request, "/products/")},
+                    {"name": brand.name, "url": _abs_url(self.request, brand.get_absolute_url())},
                 ]
                 context["seo_jsonld_schemas"] = SEOContextProcessor.get_jsonld_schema(
                     self.request, brand=brand
@@ -470,12 +370,10 @@ class ProductListView(ListView):
             "keywords": "плитка, керамогранит, мозаика, каталог",
         }
         context["breadcrumbs_items"] = [
-            {"name": "Главная", "url": site_url.rstrip("/")},
+            {"name": "Главная", "url": _abs_url(self.request, "/").rstrip("/")},
             {"name": "Каталог"},
         ]
-        context["seo_jsonld_schemas"] = SEOContextProcessor.get_jsonld_schema(
-            self.request
-        )
+        context["seo_jsonld_schemas"] = SEOContextProcessor.get_jsonld_schema(self.request)
         return context
 
 
@@ -518,13 +416,9 @@ class ProductDetailView(DetailView):
         )
         context["review_form"] = ReviewForm()
 
-        site_url = self.request.build_absolute_uri("/")
-        context["page_title"] = (
-            self.object.seo_title or f"{self.object.name} — Профи Плитка"
-        )
+        context["page_title"] = self.object.seo_title or f"{self.object.name} — Профи Плитка"
         context["seo_meta"] = {
-            "title": self.object.seo_title
-            or f"{self.object.name} — Профи Плитка",
+            "title": self.object.seo_title or f"{self.object.name} — Профи Плитка",
             "description": self.object.seo_description
             or self.object.short_description
             or f"{self.object.name} в Профи Плитка",
@@ -532,20 +426,20 @@ class ProductDetailView(DetailView):
             or f"{self.object.name}, {self.object.brand.name if self.object.brand else ''}",
         }
         breadcrumbs = [
-            {"name": "Главная", "url": site_url.rstrip("/")},
-            {"name": "Каталог", "url": f"{site_url}products/"},
+            {"name": "Главная", "url": _abs_url(self.request, "/").rstrip("/")},
+            {"name": "Каталог", "url": _abs_url(self.request, "/products/")},
         ]
         if self.object.category:
             breadcrumbs.append(
                 {
                     "name": self.object.category.name,
-                    "url": f"{site_url}{self.object.category.get_absolute_url()}",
+                    "url": _abs_url(self.request, self.object.category.get_absolute_url()),
                 }
             )
         breadcrumbs.append(
             {
                 "name": self.object.name,
-                "url": f"{site_url}{self.object.get_absolute_url()}",
+                "url": _abs_url(self.request, self.object.get_absolute_url()),
             }
         )
         context["breadcrumbs_items"] = breadcrumbs

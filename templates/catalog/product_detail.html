@@ -34,6 +34,15 @@
             <h1>{{ product.name }}</h1>
             <div class="sku">Артикул: {{ product.sku }}</div>
 
+            {% if total_reviews %}
+            <div class="rating">
+                <span class="stars">
+                    {% for i in "12345" %}{% if forloop.counter <= avg_rating %}★{% else %}☆{% endif %}{% endfor %}
+                </span>
+                <span>{{ avg_rating|floatformat:1 }} / 5 ({{ total_reviews }})</span>
+            </div>
+            {% endif %}
+
             <div class="price">{{ product.price|floatformat:0 }} ₽ <small style="font-size:13px; font-weight:400;">/ м²</small></div>
 
             {% if product.stock > 0 %}
@@ -111,6 +120,11 @@
                 </div>
             {% else %}
                 <p>Отзывов пока нет.</p>
+            {% endif %}
+            {% if not user.is_authenticated %}
+                <p class="text-muted-mm">
+                    <a href="{% url 'users:login' %}?next={{ request.path|urlencode }}">Войдите в личный кабинет</a>, чтобы оставить отзыв.
+                </p>
             {% endif %}
         </div>
     </div>

@@ -4,46 +4,42 @@
             <div class="footer-col">
                 <h6>Покупателям</h6>
                 <ul>
-                    <li><a href="#">Доставка</a></li>
-                    <li><a href="#">Оплата</a></li>
-                    <li><a href="#">О компании</a></li>
-                    <li><a href="#">Отзывы</a></li>
-                    <li><a href="#">Акции</a></li>
-                    <li><a href="#">Способы оплаты</a></li>
-                    <li><a href="#">Способы доставки</a></li>
-                    <li><a href="#">Вопрос-Ответ</a></li>
-                    <li><a href="#">Политика конфиденциальности</a></li>
-                    <li><a href="#">Публичная оферта</a></li>
+                    <li><a href="{% url 'designer:planner' %}">3D-дизайн-проект</a></li>
+                    <li><a href="{% url 'cart:cart_detail' %}">Корзина</a></li>
+                    <li><a href="{% url 'comparison:compare' %}">Сравнение</a></li>
+                    <li><a href="{% url 'users:profile' %}">Личный кабинет</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}">Каталог плитки</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
                 <h6>Каталог товаров</h6>
                 <ul>
-                    <li><a href="{% url 'catalog:product_list' %}?category=plitka">Керамическая плитка</a></li>
-                    <li><a href="{% url 'catalog:product_list' %}?category=plitka-na-pol">Плитка на пол</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?category=plitka">Плитка</a></li>
                     <li><a href="{% url 'catalog:product_list' %}?category=keramogranit">Керамогранит</a></li>
                     <li><a href="{% url 'catalog:product_list' %}?category=mozaika">Мозаика</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?category=plitka-na-pol">Плитка на пол</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?category=santehnika">Сантехника</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
-                <h6>Карта сайта</h6>
+                <h6>Компания</h6>
                 <ul>
-                    <li><a href="#">Строитель</a></li>
-                    <li><a href="#">Клиенты</a></li>
-                    <li><a href="#">Партнеры</a></li>
-                    <li><a href="#">Наши работы</a></li>
+                    <li><a href="{% url 'catalog:home' %}">Главная</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}">Весь каталог</a></li>
+                    <li><a href="{% url 'users:register' %}">Регистрация</a></li>
+                    <li><a href="{% url 'users:login' %}">Вход для клиентов</a></li>
                 </ul>
             </div>
 
-            <div class="footer-col">
-                <h6>Покупателям</h6>
+            <div class="footer-col footer-col-hide-mobile">
+                <h6>Бренды</h6>
                 <ul>
-                    <li><a href="#">Избранное</a></li>
-                    <li><a href="#">Корзина</a></li>
-                    <li><a href="#">Личный кабинет</a></li>
-                    <li><a href="#">Контакты</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?brand=estima">ESTIMA</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?brand=italon">ITALON</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?brand=laparet">LAPARET</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?brand=kerama-marazzi">KERAMA MARAZZI</a></li>
                 </ul>
             </div>
 
@@ -59,8 +55,8 @@
 
         <div class="footer-contacts-bar">
             <div><strong>Московская область, г. Химки</strong><br>Лиговский пр., 269, стр. 1</div>
-            <div><strong>Отдел продаж</strong><br>+7 (495) 929-71-35</div>
-            <div><strong>Эл. почта</strong><br>info@profi-plitka.ru</div>
+            <div><strong>Отдел продаж</strong><br><a href="tel:+74959297135">+7 (495) 929-71-35</a></div>
+            <div><strong>Эл. почта</strong><br><a href="mailto:info@profi-plitka.ru">info@profi-plitka.ru</a></div>
             <div><strong>Режим работы</strong><br>Пн–Вс: 10:00–20:00</div>
         </div>
 

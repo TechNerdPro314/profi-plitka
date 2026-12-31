@@ -1,232 +1,294 @@
 {% extends 'base.html' %}
 {% load static %}
-{% load breadcrumbs %}
-
-{% block title %}{{ page_title|default:'Сравнение товаров' }}{% endblock %}
 
 {% block extra_css %}
-<style>
-  .compare-products-header {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    padding-bottom: 1rem;
-  }
-  .compare-product-card {
-    min-width: 220px;
-    max-width: 260px;
-    flex: 0 0 auto;
-    border: 1px solid #e5e7eb;
-    border-radius: 1rem;
-    padding: 1rem;
-    text-align: center;
-    background: #fff;
-    position: relative;
-  }
-  .compare-product-card img {
-    width: 100%;
-    height: 160px;
-    object-fit: contain;
-    margin-bottom: 0.75rem;
-  }
-  .compare-product-card .product-name {
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-bottom: 0.5rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .compare-product-card .product-price {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #2563eb;
-    margin-bottom: 0.75rem;
-  }
-  .compare-product-card .btn-remove-compare {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: rgba(255,255,255,0.8);
-    border: none;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #6b7280;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .compare-product-card .btn-remove-compare:hover {
-    background: #fee2e2;
-    color: #dc2626;
-  }
-  .compare-table-wrapper {
-    overflow-x: auto;
-    margin-top: 2rem;
-    border-radius: 1rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  }
-  .compare-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 600px;
-  }
-  .compare-table th,
-  .compare-table td {
-    padding: 0.75rem 1rem;
-    vertical-align: middle;
-    border-bottom: 1px solid #f3f4f6;
-  }
-  .compare-table th {
-    background: #f9fafb;
-    font-weight: 600;
-    text-align: center;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-  }
-  .compare-table td:first-child {
-    font-weight: 500;
-    background: #f9fafb;
-    color: #374151;
-    width: 180px;
-    position: sticky;
-    left: 0;
-    z-index: 1;
-  }
-  .compare-table td.diff {
-    background: #fef3c7;
-    font-weight: 500;
-  }
-  .empty-state {
-    text-align: center;
-    padding: 3rem;
-    background: #fff;
-    border-radius: 1rem;
-    margin-top: 2rem;
-  }
-  .empty-state i {
-    font-size: 4rem;
-    color: #9ca3af;
-    margin-bottom: 1rem;
-  }
-  .btn-group-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1.5rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-</style>
+<link rel="stylesheet" href="{% static 'comparison/css/compare.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="container">
+    {% include 'partials/_breadcrumbs.html' %}
+</div>
 {% endblock %}
 
 {% block content %}
-<div class="container py-4">
-  <h1 class="h3 mb-3">Сравнение товаров</h1>
-  {% render_breadcrumbs %}
+<div class="container compare-page">
 
-  {% if products_data %}
-    <!-- Карточки товаров -->
-    <div class="compare-products-header">
-      {% for item in products_data %}
-        {% with product=item.product %}
-        <div class="compare-product-card">
-          <button class="btn-remove-compare" title="Удалить из сравнения"
-                  onclick="removeFromComparison('{{ product.id }}')">
-            <i class="bi bi-x-lg"></i>
-          </button>
-          {% if product.main_image %}
-            <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
-          {% else %}
-            <div class="bg-light d-flex align-items-center justify-content-center" style="height:160px;">
-              <i class="bi bi-image text-muted" style="font-size:3rem;"></i>
+    <div class="compare-header">
+        <div>
+            <h1 class="compare-title">Сравнение товаров</h1>
+            <div class="compare-subtitle">
+                {% if has_products %}
+                    Сравниваем позиций: <strong id="compare-count-label">{{ products_data|length }}</strong>
+                    из {{ max_items }}
+                {% else %}
+                    Добавьте товары из каталога, чтобы сравнить их характеристики
+                {% endif %}
             </div>
-          {% endif %}
-          <div class="product-name">{{ product.name }}</div>
-          <div class="product-price">{{ product.price|floatformat:0 }} ₽</div>
-          <form method="post" action="{% url 'cart:add_to_cart' product.id %}">
-            {% csrf_token %}
-            <input type="hidden" name="quantity" value="1">
-            <button type="submit" class="btn btn-primary btn-sm w-100" {% if product.stock == 0 %}disabled{% endif %}>
-              <i class="bi bi-cart-plus"></i> В корзину
-            </button>
-          </form>
         </div>
-        {% endwith %}
-      {% endfor %}
+
+        {% if has_products %}
+        <div class="compare-controls">
+            <label class="compare-switch" title="Скрыть строки, где характеристики совпадают">
+                <input type="checkbox" id="only-diff-toggle">
+                <span class="compare-switch-track"></span>
+                <span class="compare-switch-text">Только различия</span>
+            </label>
+
+            <button type="button" class="btn-outline compare-clear-btn" id="btn-clear-compare"
+                    data-url="{% url 'comparison:remove_all' %}">
+                <i class="bi bi-trash3"></i> Очистить сравнение
+            </button>
+        </div>
+        {% endif %}
     </div>
 
-    <!-- Таблица характеристик -->
-    <div class="compare-table-wrapper">
-      <table class="compare-table">
-        <thead>
-          <tr>
-            <th>Характеристика</th>
-            {% for item in products_data %}
-              <th class="text-nowrap">{{ item.product.name|truncatechars:25 }}</th>
+    {% if has_products %}
+    <div class="compare-table-wrap" id="compare-table-wrap">
+        <table class="compare-table" id="compare-table">
+            <thead>
+                <tr>
+                    <th class="compare-sticky-col compare-corner-cell">
+                        <span>Характеристики</span>
+                    </th>
+
+                    {% for item in products_data %}
+                        {% with p=item.product %}
+                        <th class="compare-product-col" data-product-col="{{ p.id }}">
+                            <div class="compare-prod-card">
+                                <a href="{{ p.get_absolute_url }}" class="compare-prod-img">
+                                    {% if item.image_url %}
+                                        <img src="{{ item.image_url }}" alt="{{ p.name }}" loading="lazy">
+                                    {% else %}
+                                        <span class="compare-no-img"><i class="bi bi-image"></i></span>
+                                    {% endif %}
+                                    {% if p.is_featured %}
+                                        <span class="p-badge compare-prod-badge">Хит</span>
+                                    {% endif %}
+                                </a>
+
+                                {% if p.brand %}
+                                    <div class="compare-prod-brand">{{ p.brand.name }}</div>
+                                {% endif %}
+
+                                <a href="{{ p.get_absolute_url }}" class="compare-prod-title">
+                                    {{ p.name }}
+                                </a>
+
+                                <div class="compare-prod-sku">Арт.: {{ p.sku }}</div>
+
+                                <div class="compare-prod-price">
+                                    {{ p.price|floatformat:0 }} ₽ <small>/ м²</small>
+                                </div>
+
+                                {% if item.in_stock %}
+                                    <div class="compare-stock in">
+                                        <i class="bi bi-check2"></i> В наличии: {{ p.stock }} шт.
+                                    </div>
+                                {% else %}
+                                    <div class="compare-stock out">
+                                        <i class="bi bi-x"></i> Нет в наличии
+                                    </div>
+                                {% endif %}
+
+                                <div class="compare-prod-actions">
+                                    <button type="button" class="btn-cart-full"
+                                            data-add-to-cart="{{ p.id }}"
+                                            {% if p.stock <= 0 %}disabled{% endif %}>
+                                        <i class="bi bi-bag"></i> В корзину
+                                    </button>
+
+                                    <button type="button" class="btn-icon-square"
+                                            data-open-3d="{{ p.id }}"
+                                            title="Открыть в 3D-дизайнере">
+                                        <span style="font-size:11px; font-weight:800;">3D</span>
+                                    </button>
+                                </div>
+
+                                <form method="post"
+                                      action="{% url 'comparison:remove_from_comparison' p.id %}"
+                                      class="compare-remove-form"
+                                      data-remove-compare-form="{{ p.id }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="compare-remove-link" title="Убрать из сравнения">
+                                        <i class="bi bi-x-lg"></i> Убрать из сравнения
+                                    </button>
+                                </form>
+                            </div>
+                        </th>
+                        {% endwith %}
+                    {% endfor %}
+
+                    {% if remaining_slots > 0 %}
+                        <th class="compare-product-col compare-add-col">
+                            <div class="compare-add-slot">
+                                <div class="compare-add-icon"><i class="bi bi-plus-lg"></i></div>
+                                <div class="compare-add-text">
+                                    Можно добавить ещё {{ remaining_slots }} тов.
+                                </div>
+                                <a href="#compare-add-more" class="btn-outline" style="padding:6px 12px; font-size:12px;">
+                                    Выбрать ниже
+                                </a>
+                            </div>
+                        </th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in compare_rows %}
+                <tr class="compare-row {% if row.is_different %}is-different{% endif %}"
+                    data-diff="{{ row.is_different|yesno:'1,0' }}">
+                    <th class="compare-sticky-col compare-row-label" scope="row">
+                        <span>{{ row.label }}</span>
+                    </th>
+
+                    {% for cell in row.cells %}
+                        <td class="compare-cell" data-product-col="{{ cell.product_id }}">
+                            {{ cell.value }}
+                        </td>
+                    {% endfor %}
+
+                    {% if remaining_slots > 0 %}
+                        <td class="compare-cell compare-empty-cell" data-product-col="empty-slot">—</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+
+                <tr class="compare-row compare-attr-row" data-diff="0">
+                    <th class="compare-sticky-col compare-row-label" scope="row">Бренд</th>
+                    {% for item in products_data %}
+                        <td class="compare-cell" data-product-col="{{ item.product.id }}">
+                            {{ item.product.brand.name|default:"—" }}
+                        </td>
+                    {% endfor %}
+                    {% if remaining_slots > 0 %}
+                        <td class="compare-cell compare-empty-cell" data-product-col="empty-slot">—</td>
+                    {% endif %}
+                </tr>
+
+                <tr class="compare-row compare-attr-row" data-diff="0">
+                    <th class="compare-sticky-col compare-row-label" scope="row">Категория</th>
+                    {% for item in products_data %}
+                        <td class="compare-cell" data-product-col="{{ item.product.id }}">
+                            {{ item.product.category.name|default:"—" }}
+                        </td>
+                    {% endfor %}
+                    {% if remaining_slots > 0 %}
+                        <td class="compare-cell compare-empty-cell" data-product-col="empty-slot">—</td>
+                    {% endif %}
+                </tr>
+
+                <tr class="compare-row compare-attr-row" data-diff="0">
+                    <th class="compare-sticky-col compare-row-label" scope="row">Артикул</th>
+                    {% for item in products_data %}
+                        <td class="compare-cell" data-product-col="{{ item.product.id }}">
+                            {{ item.product.sku }}
+                        </td>
+                    {% endfor %}
+                    {% if remaining_slots > 0 %}
+                        <td class="compare-cell compare-empty-cell" data-product-col="empty-slot">—</td>
+                    {% endif %}
+                </tr>
+            </tbody>
+
+            <tfoot>
+                <tr class="compare-footer-row">
+                    <th class="compare-sticky-col compare-row-label" scope="row">Действия</th>
+                    {% for item in products_data %}
+                        {% with p=item.product %}
+                        <td class="compare-cell" data-product-col="{{ p.id }}">
+                            <div class="compare-footer-actions">
+                                <button type="button" class="btn-cart-full"
+                                        data-add-to-cart="{{ p.id }}"
+                                        {% if p.stock <= 0 %}disabled{% endif %}>
+                                    <i class="bi bi-bag"></i> В корзину
+                                </button>
+                                <button type="button" class="btn-outline compare-remove-btn"
+                                        data-remove-compare="{{ p.id }}"
+                                        data-url="{% url 'comparison:remove_from_comparison' p.id %}">
+                                    Удалить
+                                </button>
+                            </div>
+                        </td>
+                        {% endwith %}
+                    {% endfor %}
+                    {% if remaining_slots > 0 %}
+                        <td class="compare-cell compare-empty-cell" data-product-col="empty-slot"></td>
+                    {% endif %}
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% else %}
+    <div class="compare-empty">
+        <div class="compare-empty-icon"><i class="bi bi-arrow-left-right"></i></div>
+        <h3>В списке сравнения пока пусто</h3>
+        <p>Перейдите в каталог и нажмите кнопку «Сравнить» на карточках товаров, которые хотите сопоставить.</p>
+        <div class="compare-empty-actions">
+            <a href="{% url 'catalog:product_list' %}" class="btn-accent">
+                <i class="bi bi-grid"></i> Перейти в каталог плитки
+            </a>
+            <a href="{% url 'designer:planner' %}" class="btn-outline">
+                <i class="bi bi-badge-3d"></i> Открыть 3D-дизайнер
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if recommended_products %}
+    <section class="compare-recommended" id="compare-add-more">
+        <div class="compare-rec-head">
+            <h2>{% if has_products %}Добавить ещё к сравнению{% else %}Популярные товары для сравнения{% endif %}</h2>
+            <a href="{% url 'catalog:product_list' %}" class="compare-rec-all">Весь каталог →</a>
+        </div>
+
+        <div class="product-grid">
+            {% for rec in recommended_products %}
+                <article class="product-card">
+                    <a href="{{ rec.get_absolute_url }}" class="product-thumb">
+                        {% if rec.main_image %}
+                            <img src="{{ rec.main_image.url }}" alt="{{ rec.name }}" loading="lazy">
+                        {% else %}
+                            <div class="no-img"><i class="bi bi-image"></i></div>
+                        {% endif %}
+                        {% if rec.is_featured %}
+                            <div class="product-badges">
+                                <span class="p-badge">Хит продаж</span>
+                            </div>
+                        {% endif %}
+                        <span class="badge-3d" data-open-3d="{{ rec.id }}">3D</span>
+                    </a>
+                    <div class="product-body">
+                        <a href="{{ rec.get_absolute_url }}" class="product-title">{{ rec.name }}</a>
+                        <div class="product-sku">Артикул: {{ rec.sku }}</div>
+                        <div class="product-meta">{{ rec.brand.name|default:"Профи Плитка" }} • 60x60 см</div>
+                        <div class="product-price-row">
+                            <span class="product-price">{{ rec.price|floatformat:0 }} ₽ <small>/ м²</small></span>
+                        </div>
+                        <div class="product-actions-row">
+                            <form method="post"
+                                  action="{% url 'comparison:add_to_comparison' rec.id %}"
+                                  style="width:100%;"
+                                  data-add-compare-form="{{ rec.id }}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-outline"
+                                        style="width:100%;"
+                                        {% if is_full %}disabled{% endif %}>
+                                    <i class="bi bi-plus-lg"></i> В сравнение
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
             {% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for row in comparison_rows %}
-            <tr>
-              <td>{{ row.name }}</td>
-              {% for value in row.values %}
-                <td class="{% if value != row.values.0 %}diff{% endif %}">
-                  {{ value }}
-                </td>
-              {% endfor %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+        </div>
+    </section>
+    {% endif %}
 
-    <!-- Кнопки действий -->
-    <div class="btn-group-actions">
-      <form method="post" action="{% url 'comparison:remove_all' %}" id="clearForm">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline-danger">
-          <i class="bi bi-trash"></i> Очистить сравнение
-        </button>
-      </form>
-      <a href="{% url 'catalog:product_list_all' %}" class="btn btn-primary">
-        <i class="bi bi-plus-circle"></i> Добавить товары
-      </a>
-    </div>
-  {% else %}
-    <div class="empty-state">
-      <i class="bi bi-bar-chart-steps"></i>
-      <h2 class="h4">Нет товаров для сравнения</h2>
-      <p class="text-muted">Добавляйте товары со страниц каталога или карточки товара</p>
-      <a href="{% url 'catalog:product_list_all' %}" class="btn btn-primary mt-3">
-        Перейти в каталог
-      </a>
-    </div>
-  {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  function removeFromComparison(productId) {
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    fetch(`/comparison/remove/${productId}/`, {
-      method: 'POST',
-      headers: {
-        'X-CSRFToken': csrfToken,
-      },
-    }).then(response => {
-      if (response.ok) {
-        location.reload();
-      }
-    });
-  }
-</script>
+<script src="{% static 'comparison/js/compare.js' %}"></script>
 {% endblock %}

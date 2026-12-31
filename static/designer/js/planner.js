@@ -119,6 +119,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   var renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth || 800, container.clientHeight || 560);
+  renderer.domElement.style.touchAction = 'none';
   container.appendChild(renderer.domElement);
 
   var controls = new OrbitControls(camera, renderer.domElement);

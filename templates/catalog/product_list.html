@@ -9,8 +9,18 @@
 
 {% block content %}
 <div class="container">
+    <div class="mobile-catalog-bar">
+        <button type="button" class="btn-outline mobile-filters-toggle" id="mobile-filters-toggle"
+                data-collapse-target="#catalog-filters">
+            <i class="bi bi-sliders"></i> Фильтры
+        </button>
+        <span class="mobile-found">
+            {% if page_obj %}Найдено: <strong>{{ page_obj.paginator.count }}</strong>{% else %}Товары{% endif %}
+        </span>
+    </div>
+
     <div class="catalog-layout">
-        <aside class="filters">
+        <aside class="filters" id="catalog-filters">
             <form method="get" action="{% url 'catalog:product_list' %}">
                 {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
                 {% if current_sort and current_sort != 'newest' %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
@@ -76,9 +86,15 @@
 
         <div class="catalog-content">
             <div class="catalog-toolbar">
-                <div>Найдено товаров: <strong>{{ page_obj.paginator.count|default:products|length }}</strong></div>
+                <div class="count">
+                    {% if page_obj %}
+                        Найдено товаров: <strong>{{ page_obj.paginator.count }}</strong>
+                    {% else %}
+                        Товары
+                    {% endif %}
+                </div>
 
-                <form method="get" action="{% url 'catalog:product_list' %}">
+                <form method="get" action="{% url 'catalog:product_list' %}" id="sort-form">
                     {% for key, values in request.GET.lists %}
                         {% if key != 'sort' and key != 'page' %}
                             {% for v in values %}

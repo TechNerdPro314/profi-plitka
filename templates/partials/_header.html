@@ -3,18 +3,18 @@
         <div class="topbar-left">
             <span>Москва</span>
             <a href="tel:+74959297135" class="phone">+7 (495) 929-71-35</a>
-            <span>Пн–Вс 10:00–20:00</span>
-            <span>Самовывоз: Пн–Сб с 10 до 20</span>
+            <span class="topbar-hide-mobile">Пн–Вс 10:00–20:00</span>
+            <span class="topbar-hide-mobile">Самовывоз: Пн–Сб с 10 до 20</span>
         </div>
         <div class="topbar-right">
             <a href="{% url 'catalog:product_list' %}">Каталог</a>
-            <a href="{% url 'designer:planner' %}">3D-дизайнер</a>
+            <a href="{% url 'designer:planner' %}">3D Дизайн-проект</a>
             <a href="{% url 'comparison:compare' %}">Сравнение</a>
             <a href="{% url 'cart:cart_detail' %}">Корзина</a>
             {% if user.is_authenticated %}
-                <a href="{% url 'admin:index' %}">Админ</a>
+                <a href="{% url 'users:profile' %}">Личный кабинет</a>
             {% else %}
-                <a href="{% url 'admin:index' %}">Вход</a>
+                <a href="{% url 'users:login' %}">Вход</a>
             {% endif %}
         </div>
     </div>
@@ -23,6 +23,10 @@
 <header class="site-header">
     <div class="container">
         <div class="header-main">
+            <button type="button" class="mobile-menu-btn" id="mobile-menu-open" aria-label="Открыть меню">
+                <i class="bi bi-list"></i>
+            </button>
+
             <a href="{% url 'catalog:home' %}" class="logo">
                 <span class="logo-mark"><span></span><span></span><span></span><span></span></span>
                 <span class="logo-text">
@@ -32,15 +36,15 @@
             </a>
 
             <a href="{% url 'catalog:product_list' %}" class="btn-catalog">
-                <i class="bi bi-grid-3x3-gap-fill"></i> Каталог
+                <i class="bi bi-grid-3x3-gap-fill"></i> <span class="btn-catalog-text">Каталог</span>
             </a>
 
             <form class="search-box" method="get" action="{% url 'catalog:product_list' %}" role="search">
-                <select aria-label="Раздел">
+                <select aria-label="Раздел" name="category" class="search-select">
                     <option value="">Все разделы</option>
                     {% if footer_categories %}
                         {% for cat in footer_categories %}
-                            <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                            <option value="{{ cat.slug }}" {% if request.GET.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
                         {% endfor %}
                     {% endif %}
                 </select>
@@ -63,18 +67,30 @@
                         {% endwith %}
                     {% endif %}
                 </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'users:profile' %}" class="header-icon-link header-account-link">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Кабинет</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'users:login' %}" class="header-icon-link header-account-link">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Вход</span>
+                    </a>
+                {% endif %}
             </div>
         </div>
     </div>
 
     <div class="nav-strip">
         <div class="container nav-strip-inner">
-            <a href="{% url 'catalog:product_list' %}?category=mozaika">МОЗАИКА</a>
-            <a href="{% url 'catalog:product_list' %}?category=keramogranit">Керамогранит</a>
             <a href="{% url 'catalog:product_list' %}?category=plitka">Плитка</a>
-            <a href="{% url 'catalog:product_list' %}">Сантехника</a>
-            <a href="{% url 'catalog:product_list' %}">Керамическая плитка</a>
-            <a href="{% url 'catalog:product_list' %}">Плитка на пол</a>
+            <a href="{% url 'catalog:product_list' %}?category=keramogranit">Керамогранит</a>
+            <a href="{% url 'catalog:product_list' %}?category=mozaika">Мозаика</a>
+            <a href="{% url 'catalog:product_list' %}?category=plitka-na-pol">Плитка на пол</a>
+            <a href="{% url 'catalog:product_list' %}?category=santehnika">Сантехника</a>
+            <a href="{% url 'catalog:product_list' %}?category=stupeni-i-klinker">Ступени и клинкер</a>
+            <a href="{% url 'designer:planner' %}">3D-дизайнер</a>
 
             <div class="nav-letters" aria-hidden="true">
                 А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я
@@ -82,3 +98,57 @@
         </div>
     </div>
 </header>
+
+<!-- Мобильное выезжающее меню -->
+<div class="mobile-drawer-overlay" id="mobile-drawer-overlay"></div>
+<aside class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-head">
+        <a href="{% url 'catalog:home' %}" class="logo">
+            <span class="logo-mark"><span></span><span></span><span></span><span></span></span>
+            <span class="logo-text">
+                <span class="logo-title">Профи Плитка</span>
+                <span class="logo-sub">керамика и интерьер</span>
+            </span>
+        </a>
+        <button type="button" class="mobile-drawer-close" id="mobile-menu-close" aria-label="Закрыть меню">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <form class="mobile-drawer-search" method="get" action="{% url 'catalog:product_list' %}">
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Поиск по каталогу...">
+        <button type="submit" aria-label="Найти"><i class="bi bi-search"></i></button>
+    </form>
+
+    <nav class="mobile-drawer-nav">
+        <a href="{% url 'catalog:product_list' %}">Каталог товаров</a>
+        <a href="{% url 'designer:planner' %}">3D-дизайнер помещения</a>
+        <a href="{% url 'comparison:compare' %}">Сравнение товаров</a>
+        <a href="{% url 'cart:cart_detail' %}">Корзина</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'users:profile' %}">Личный кабинет ({{ user.username }})</a>
+            {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}">Админка</a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'users:login' %}">Вход</a>
+            <a href="{% url 'users:register' %}">Регистрация</a>
+        {% endif %}
+    </nav>
+
+    {% if footer_categories %}
+    <div class="mobile-drawer-section">
+        <div class="mobile-drawer-section-title">Категории</div>
+        <div class="mobile-drawer-cats">
+            {% for cat in footer_categories %}
+                <a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="mobile-drawer-contacts">
+        <a href="tel:+74959297135" class="mobile-drawer-phone">+7 (495) 929-71-35</a>
+        <div>Пн–Вс 10:00–20:00 • Москва</div>
+    </div>
+</aside>
