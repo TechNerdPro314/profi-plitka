@@ -8,7 +8,7 @@
         </div>
         <div class="topbar-right">
             <a href="{% url 'catalog:product_list' %}">Каталог</a>
-            <a href="#footer-3d">3D Дизайн-проект</a>
+            <a href="{% url 'designer:planner' %}">3D-дизайнер</a>
             <a href="{% url 'comparison:compare' %}">Сравнение</a>
             <a href="{% url 'cart:cart_detail' %}">Корзина</a>
             {% if user.is_authenticated %}

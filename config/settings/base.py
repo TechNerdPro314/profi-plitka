@@ -44,7 +44,8 @@ INSTALLED_APPS = [
     "apps.reviews",
     "apps.notifications",
     "apps.seo",
-    "apps.comparison",   # добавлено
+    "apps.comparison",
+    "apps.designer",
 ]
 
 MIDDLEWARE = [

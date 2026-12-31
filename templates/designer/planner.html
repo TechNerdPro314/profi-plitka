@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'designer/css/planner.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="container">
+    {% include 'partials/_breadcrumbs.html' %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container planner-page">
+    <div class="planner-topbar">
+        <h1 class="planner-title">3D-дизайнер помещения</h1>
+
+        <div class="planner-toolbar">
+            <input type="text" id="project-name-input" class="planner-input planner-input-name"
+                   placeholder="Название проекта"
+                   value="{% if project_data %}{{ project_data.name }}{% else %}Мой дизайн{% endif %}">
+
+            <button type="button" class="planner-btn primary" id="btn-save-project">
+                <i class="bi bi-save"></i> Сохранить проект
+            </button>
+
+            <button type="button" class="planner-btn" id="btn-load-projects">
+                <i class="bi bi-folder2-open"></i> Мои проекты
+            </button>
+
+            <a href="{% url 'catalog:product_list' %}" class="planner-btn">
+                <i class="bi bi-grid"></i> В каталог
+            </a>
+        </div>
+    </div>
+
+    <div class="planner-layout">
+        <aside class="planner-sidebar">
+            <h2 class="planner-panel-title">Параметры комнаты</h2>
+            <div class="room-dims">
+                <label>
+                    Ширина, м
+                    <input type="number" step="0.1" min="1" max="20" id="room-width" class="planner-input" value="3.0">
+                </label>
+                <label>
+                    Глубина, м
+                    <input type="number" step="0.1" min="1" max="20" id="room-depth" class="planner-input" value="2.5">
+                </label>
+                <label>
+                    Высота, м
+                    <input type="number" step="0.1" min="1.5" max="6" id="room-height" class="planner-input" value="2.7">
+                </label>
+            </div>
+
+            <h2 class="planner-panel-title">Поверхность</h2>
+            <div class="surface-tabs" id="surface-tabs">
+                {% for key, label in surface_labels.items %}
+                    <button type="button" class="surface-tab {% if key == 'floor' %}active{% endif %}"
+                            data-surface-tab="{{ key }}">
+                        <span>{{ label }}</span>
+                        <span class="dot"></span>
+                    </button>
+                {% endfor %}
+            </div>
+
+            <h2 class="planner-panel-title">Плитка из каталога</h2>
+            <input type="search" id="tile-search" class="planner-search" placeholder="Поиск плитки по названию или SKU...">
+
+            <div class="catalog-list" id="catalog-list"></div>
+
+            <button type="button" class="planner-btn" id="btn-clear-surface">
+                <i class="bi bi-eraser"></i> Снять плитку с выбранной поверхности
+            </button>
+        </aside>
+
+        <section class="planner-stage-wrap">
+            <div class="stage-header">
+                <span class="stage-hint" id="stage-hint">
+                    Кликните по поверхности в 3D-сцене или выберите её слева, затем выберите плитку из каталога.
+                </span>
+                <div class="stage-view-switch">
+                    <button type="button" class="active" data-view-mode="3d">3D</button>
+                    <button type="button" data-view-mode="2d">2D сверху</button>
+                </div>
+            </div>
+
+            <div class="canvas-container" id="canvas-container">
+                <div class="surface-badge-on-canvas" id="surface-badge">Поверхность: Пол</div>
+            </div>
+        </section>
+    </div>
+
+    <div class="planner-summary">
+        <div class="summary-card">
+            <h3>Расчёт материалов (запас 10%)</h3>
+            <table class="summary-table" id="summary-table">
+                <thead>
+                    <tr>
+                        <th>Поверхность</th>
+                        <th>Плитка</th>
+                        <th class="num">Площадь, м²</th>
+                        <th class="num">Кол-во, шт.</th>
+                        <th class="num">Сумма, ₽</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="summary-tbody">
+                    <tr>
+                        <td colspan="6" style="color:#888;">Выберите плитку для поверхностей</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="summary-total-row">
+                <span>Итого</span>
+                <span id="summary-total-price">0 ₽</span>
+            </div>
+
+            <div class="summary-actions">
+                <button type="button" class="planner-btn primary" id="btn-add-all-to-cart">
+                    <i class="bi bi-bag-plus"></i> Добавить всё в корзину
+                </button>
+                <button type="button" class="planner-btn" id="btn-recalculate">
+                    <i class="bi bi-calculator"></i> Пересчитать
+                </button>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Сохранённые проекты</h3>
+            <div class="saved-projects-list" id="saved-projects-list">
+                <div style="font-size:12px; color:#888;">Нажмите «Мои проекты», чтобы загрузить список.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ catalog_products|json_script:"catalog-products-data" }}
+{{ initial_product|json_script:"initial-product-data" }}
+{{ project_data|json_script:"project-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="{% static 'designer/js/planner.js' %}"></script>
+{% endblock %}

@@ -9,13 +9,13 @@ from apps.info.views import PromoListView, DeliveryView, BlogListView, BlogDetai
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("ht/", MainView.as_view(), name="health_check"),
-
+    
     path("", include("apps.catalog.urls")),
     path('info/terms/', TemplateView.as_view(template_name='info/terms.html'), name='info_terms'),
     path("users/", include("apps.users.urls")),
     path("cart/", include("apps.cart.urls")),
     path("orders/", include("apps.orders.urls")),
-    path("payments/", include("apps.payments.urls")),        # единственный раз
+    path("payments/", include("apps.payments.urls")),        
     path("promotions/", include("apps.promotions.urls")),
     path("reviews/", include("apps.reviews.urls")),
     path("importer/", include("apps.importer.urls")),
@@ -26,8 +26,9 @@ urlpatterns = [
     path('info/blog/', BlogListView.as_view(), name='info_blog'),
     path('info/blog/<slug:slug>/', BlogDetailView.as_view(), name='info_blog_detail'),
     path('info/privacy/', TemplateView.as_view(template_name='info/privacy_policy.html'), name='info_privacy'),
-    path("comparison/", include("apps.comparison.urls")),   # добавлено
+    path("comparison/", include("apps.comparison.urls")),   
     path("", include("apps.seo.urls")),
+    path("designer/", include("apps.designer.urls")),
 ]
 
 if settings.DEBUG:

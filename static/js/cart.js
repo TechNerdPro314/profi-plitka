@@ -87,7 +87,8 @@
     var threeDBtn = e.target.closest('[data-open-3d]');
     if (threeDBtn) {
       e.preventDefault();
-      showToast('3D-дизайнер будет подключён на следующем шаге');
+      var pid = threeDBtn.getAttribute('data-open-3d');
+      window.location.href = '/designer/?product_id=' + encodeURIComponent(pid);
       return;
     }
 
